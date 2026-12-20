@@ -27,3 +27,8 @@ and phone screenshots for the Play Console listing.
 - [x] Store listing copy + privacy policy + feature graphic (`store-assets/`)
 - [ ] Host privacy policy page (GitHub Pages once the repo exists)
 - [ ] Google Play Console: $25 one-time, then upload release AAB
+
+## Known cosmetic issue
+On the Android 15 test emulator the system status/nav bar areas render white above the
+dark app (SystemUI-drawn; theme statusBarColor is ignored on API 35+). Does not affect
+functionality; revisit on a real device before publishing.
