@@ -119,6 +119,7 @@
     background:var(--card2); border:1px solid #2f3b49; color:var(--muted);
     padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;
   }
+  .presets button.active{background:var(--accent); color:#1a1200; border-color:var(--accent); font-weight:700;}
   .rem-form .row{margin-bottom:8px;}
   .reminders .hint{font-size:12px; color:var(--muted);}
   .rem-add{
@@ -468,6 +469,7 @@ $("presets").addEventListener("click", ev=>{
   $("remName").value = btn.dataset.name;
   $("remMi").value = btn.dataset.mi || "";
   $("remMo").value = btn.dataset.mo || "";
+  document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("active", b===btn));
 });
 
 $("remForm").addEventListener("submit", ev=>{
@@ -487,6 +489,7 @@ $("remForm").addEventListener("submit", ev=>{
   });
   saveReminders(); renderReminders();
   $("remName").value = ""; $("remMi").value = ""; $("remMo").value = "";
+  document.querySelectorAll("#presets button").forEach(b=>b.classList.remove("active"));
 });
 
 function labelFor(t){
