@@ -615,6 +615,29 @@ function parseCsv(text){
 
 // Defaults
 load();
+
+// Demo mode: open with ?demo=1 to preview the app with sample data
+if(location.search.includes("demo=1") && !entries.length){
+  const d = off => { const t = new Date(); t.setDate(t.getDate() - off); return t.toISOString().slice(0,10); };
+  entries = [
+    {id:1, type:"fuel",  amt:52.40,  date:d(60), odometer:92100, gallons:13.2, note:"Fill-up"},
+    {id:2, type:"maint", amt:89.00,  date:d(58), odometer:92150, gallons:null, note:"Oil change + filter"},
+    {id:3, type:"fuel",  amt:49.80,  date:d(30), odometer:92900, gallons:12.4, note:"Fill-up"},
+    {id:4, type:"mod",   amt:120.00, date:d(25), odometer:93000, gallons:null, note:"New wiper blades"},
+    {id:5, type:"fuel",  amt:51.10,  date:d(7),  odometer:93650, gallons:12.7, note:"Fill-up"},
+    {id:6, type:"other", amt:25.00,  date:d(3),  odometer:93700, gallons:null, note:"Car wash"}
+  ];
+  profile = {name:"93 Miata"};
+  reminders = [
+    {id:10, name:"Oil change",    milesEvery:5000,  monthsEvery:6,    lastOdo:92150, lastDate:d(58)},
+    {id:11, name:"Tire rotation", milesEvery:7500,  monthsEvery:null, lastOdo:92150, lastDate:d(200)},
+    {id:12, name:"Air filter",    milesEvery:30000, monthsEvery:null, lastOdo:92150, lastDate:d(300)},
+    {id:13, name:"Cabin filter",  milesEvery:30000, monthsEvery:null, lastOdo:93650, lastDate:d(5)}
+  ];
+  save(); saveReminders();
+  localStorage.setItem(PKEY, JSON.stringify(profile));
+}
+
 $("date").valueAsDate = new Date();
 render();
 </script>
