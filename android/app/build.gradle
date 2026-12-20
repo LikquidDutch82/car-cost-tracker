@@ -39,6 +39,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Sign debug builds with the release key so cloud APKs can update
+            // each other on phones without uninstalling.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
