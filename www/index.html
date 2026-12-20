@@ -647,7 +647,9 @@ render();
 (function(){
   if(!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
   try{
-    var AdMob = window.Capacitor.registerPlugin('AdMob');
+    var AdMob = (window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob)
+      || (window.Capacitor.registerPlugin && window.Capacitor.registerPlugin('AdMob'));
+    if(!AdMob) throw new Error('AdMob plugin not found');
     document.body.style.paddingBottom = '60px';
     AdMob.initialize({}).then(function(){
       AdMob.showBanner({
