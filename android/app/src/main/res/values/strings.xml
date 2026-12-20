@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Car Cost Tracker</string>
+    <string name="title_activity_main">Car Cost Tracker</string>
+    <string name="package_name">com.carcosttracker.app</string>
+    <string name="custom_url_scheme">com.carcosttracker.app</string>
+</resources>
