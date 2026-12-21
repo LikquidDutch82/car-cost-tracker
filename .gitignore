@@ -1,2 +1,6 @@
 node_modules/
 .DS_Store
+
+# Signing key + credentials (restored in CI from secrets)
+android/keystore/
+android/keystore.properties
