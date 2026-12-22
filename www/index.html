@@ -525,6 +525,7 @@ $("form").addEventListener("submit", ev=>{
   });
   save(); render();
   $("amt").value = ""; $("note").value = ""; $("odometer").value = ""; $("gallons").value = "";
+  if(window.cctMaybeInterstitial) window.cctMaybeInterstitial();
 });
 
 // Export CSV
@@ -661,6 +662,24 @@ render();
         position: 'BOTTOM_CENTER',
         isTesting: false
       });
+      // Interstitial: full-screen ad after every 3rd saved entry (extra income)
+      var INTERSTITIAL_ID = 'ca-app-pub-4063593995297296/4596561290'; // real AdMob interstitial unit
+      if(INTERSTITIAL_ID){
+        AdMob.prepareInterstitial({ adId: INTERSTITIAL_ID, isTesting: false }).catch(function(){});
+      }
+      var iCount = parseInt(localStorage.getItem('carCostInterstitialCount_v1') || '0', 10);
+      window.cctMaybeInterstitial = function(){
+        if(!INTERSTITIAL_ID) return;
+        iCount++;
+        localStorage.setItem('carCostInterstitialCount_v1', String(iCount));
+        if(iCount % 3 !== 0) return; // every 3rd save, keeps users happy
+        AdMob.showInterstitial().then(function(){
+          AdMob.prepareInterstitial({ adId: INTERSTITIAL_ID, isTesting: false }).catch(function(){});
+        }).catch(function(e){
+          console.warn('Interstitial show failed', e);
+          AdMob.prepareInterstitial({ adId: INTERSTITIAL_ID, isTesting: false }).catch(function(){});
+        });
+      };
     }).catch(function(e){ console.warn('AdMob initialize failed', e); });
   }catch(e){ console.warn('AdMob unavailable', e); }
 })();
