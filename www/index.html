@@ -6,60 +6,67 @@
 <title>Car Cost Tracker</title>
 <style>
   :root{
-    --bg:#0f1419; --card:#1a2129; --card2:#232c36;
-    --text:#e8edf2; --muted:#8b98a5; --accent:#ffb347;
+    --bg:#0d1117; --card:#161d26; --card2:#1e2833;
+    --text:#eef2f6; --muted:#93a1b0; --accent:#ffb347;
     --green:#4caf7d; --red:#e05c5c; --blue:#5b9bd5;
+    --line:#26313e; --shadow:0 6px 18px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
-    background:var(--bg); color:var(--text);
+    background:radial-gradient(900px 420px at 50% -160px,#1c2836 0%,rgba(28,40,54,0) 70%),var(--bg);
+    color:var(--text);
     font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
     min-height:100vh; padding-bottom:90px;
+    -webkit-font-smoothing:antialiased;
   }
+  button,input,select{transition:background .15s ease,border-color .15s ease,transform .1s ease,box-shadow .15s ease;}
+  button:active{transform:scale(.98);}
   header{
-    padding:16px; background:var(--card);
+    padding:16px; background:linear-gradient(180deg,#1b2430,#151c25);
     display:flex; align-items:center; justify-content:space-between;
     position:sticky; top:0; z-index:10; border-bottom:1px solid #2a3441;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
   }
-  header h1{font-size:18px; font-weight:700;}
+  header h1{font-size:19px; font-weight:800; letter-spacing:.2px;}
   header h1 span{color:var(--accent);}
   .wrap{max-width:520px; margin:0 auto; padding:16px;}
 
   /* Summary cards */
   .summary{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;}
-  .sum-card{background:var(--card); border-radius:12px; padding:14px;}
+  .sum-card{background:linear-gradient(180deg,#1a222d,#151b24); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow);}
   .sum-card .label{font-size:12px; color:var(--muted); margin-bottom:4px;}
-  .sum-card .value{font-size:20px; font-weight:700;}
-  .sum-card.total{grid-column:1 / -1; background:linear-gradient(135deg,#1f2a36,#1a2129); border:1px solid #2f3b49;}
-  .sum-card.total .value{font-size:26px; color:var(--accent);}
+  .sum-card .value{font-size:20px; font-weight:800;}
+  .sum-card.total{grid-column:1 / -1; background:linear-gradient(135deg,#233040,#1a2129); border:1px solid #33414f;}
+  .sum-card.total .value{font-size:27px; color:var(--accent); text-shadow:0 0 18px rgba(255,179,71,.25);}
 
   /* Form */
-  form{background:var(--card); border-radius:12px; padding:16px; margin-bottom:16px;}
-  form h2{font-size:14px; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:.5px;}
+  form{background:linear-gradient(180deg,#1a222d,#151b24); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow);}
+  form h2{font-size:13px; color:var(--muted); margin-bottom:12px; text-transform:uppercase; letter-spacing:.6px;}
   .types{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
   .types button{
-    flex:1; min-width:90px; padding:10px; border-radius:10px; border:1px solid #2f3b49;
-    background:var(--card2); color:var(--muted); font-size:13px; cursor:pointer;
+    flex:1; min-width:90px; padding:11px; border-radius:12px; border:1px solid #2f3b49;
+    background:var(--card2); color:var(--muted); font-size:13px; cursor:pointer; font-weight:600;
   }
-  .types button.active{background:var(--accent); color:#1a1200; border-color:var(--accent); font-weight:700;}
+  .types button.active{background:linear-gradient(180deg,#ffc06a,#f5a623); color:#221600; border-color:#f5a623; font-weight:800; box-shadow:0 4px 12px rgba(255,179,71,.3);}
   .row{display:flex; gap:10px; margin-bottom:10px;}
   label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px;}
   input,select{
-    width:100%; padding:11px; border-radius:10px; border:1px solid #2f3b49;
+    width:100%; padding:12px; border-radius:12px; border:1px solid #2f3b49;
     background:var(--card2); color:var(--text); font-size:15px;
   }
-  input:focus,select:focus{outline:none; border-color:var(--accent);}
+  input:focus,select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,179,71,.15);}
   .add-btn{
-    width:100%; padding:13px; border:none; border-radius:10px;
-    background:var(--green); color:#fff; font-size:15px; font-weight:700; cursor:pointer;
+    width:100%; padding:14px; border:none; border-radius:12px;
+    background:linear-gradient(180deg,#57c98d,#3f9e6f); color:#fff; font-size:15px; font-weight:800; cursor:pointer;
+    box-shadow:0 5px 14px rgba(76,175,125,.35);
   }
   .add-btn:active{opacity:.85;}
 
   /* Entries */
-  .entries h2{font-size:14px; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:.5px;}
+  .entries h2{font-size:13px; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:.6px;}
   .entry{
-    background:var(--card); border-radius:10px; padding:12px; margin-bottom:8px;
-    display:flex; align-items:center; gap:12px;
+    background:linear-gradient(180deg,#1a222d,#151b24); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:8px;
+    display:flex; align-items:center; gap:12px; box-shadow:0 3px 10px rgba(0,0,0,.3);
   }
   .entry .cat{
     width:36px; height:36px; border-radius:9px; display:flex; align-items:center;
@@ -74,33 +81,33 @@
   }
   .empty{color:var(--muted); text-align:center; padding:30px; font-size:14px;}
 
-  .cat-fuel{background:#2b3a2f;}
-  .cat-maint{background:#2f3440;}
-  .cat-mod{background:#3a2f38;}
-  .cat-other{background:#3a352b;}
+  .cat-fuel{background:#2f4a38;}
+  .cat-maint{background:#333a4a;}
+  .cat-mod{background:#423343;}
+  .cat-other{background:#423b2e;}
 
   /* Car profile */
   .car-name{font-size:12px; color:var(--muted); cursor:pointer; margin-top:3px;}
   .car-name b{color:var(--text);}
 
   /* Fuel stats */
-  .fuelstats{background:var(--card); border-radius:12px; padding:14px; margin-bottom:16px;}
+  .fuelstats{background:linear-gradient(180deg,#1a222d,#151b24); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:16px; box-shadow:var(--shadow);}
   .fuelstats .label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px;}
   .fuelstats .grid{display:flex; gap:24px; margin-top:8px;}
   .fuelstats .v{font-size:19px; font-weight:700; margin-top:2px;}
   .fuelstats .hint{font-size:12px; color:var(--muted); margin-top:10px;}
 
   /* Monthly chart */
-  .chart-card{background:var(--card); border-radius:12px; padding:14px; margin-bottom:16px;}
+  .chart-card{background:linear-gradient(180deg,#1a222d,#151b24); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:16px; box-shadow:var(--shadow);}
   .chart-card h2{font-size:11px; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:.5px;}
   .chart{display:flex; align-items:flex-end; gap:8px; height:120px;}
   .chart .bar{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
-  .chart .bar .fill{width:100%; background:var(--accent); border-radius:4px 4px 0 0; min-height:2px;}
+  .chart .bar .fill{width:100%; background:linear-gradient(180deg,#ffc06a,#e8962a); border-radius:5px 5px 0 0; min-height:2px; box-shadow:0 0 10px rgba(255,179,71,.2);}
   .chart .bar .lbl{font-size:10px; color:var(--muted); margin-top:6px;}
   .chart .bar .val{font-size:10px; margin-bottom:4px;}
 
   /* Reminders */
-  .reminders{background:var(--card); border-radius:12px; padding:14px; margin-bottom:16px;}
+  .reminders{background:linear-gradient(180deg,#1a222d,#151b24); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:16px; box-shadow:var(--shadow);}
   .reminders h2{font-size:11px; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:.5px;}
   .rem{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #2a3441;}
   .rem:first-child{border-top:none; padding-top:0;}
@@ -119,12 +126,13 @@
     background:var(--card2); border:1px solid #2f3b49; color:var(--muted);
     padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;
   }
-  .presets button.active{background:var(--accent); color:#1a1200; border-color:var(--accent); font-weight:700;}
+  .presets button.active{background:linear-gradient(180deg,#ffc06a,#f5a623); color:#221600; border-color:#f5a623; font-weight:800;}
   .rem-form .row{margin-bottom:8px;}
   .reminders .hint{font-size:12px; color:var(--muted);}
   .rem-add{
-    width:100%; padding:11px; border:none; border-radius:10px;
-    background:var(--blue); color:#fff; font-size:14px; font-weight:700; cursor:pointer;
+    width:100%; padding:12px; border:none; border-radius:12px;
+    background:linear-gradient(180deg,#6ba7de,#4a86bd); color:#fff; font-size:14px; font-weight:800; cursor:pointer;
+    box-shadow:0 4px 12px rgba(91,155,213,.3);
   }
 
   /* Export */
@@ -135,8 +143,9 @@
   }
   .adfree-bar{margin-top:14px; text-align:center;}
   .adfree-bar button{
-    background:var(--accent); color:#1a1200; border:none;
-    padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; margin:0 4px;
+    background:linear-gradient(180deg,#ffc06a,#f5a623); color:#221600; border:none;
+    padding:11px 16px; border-radius:12px; font-size:13px; font-weight:800; cursor:pointer; margin:0 4px;
+    box-shadow:0 4px 12px rgba(255,179,71,.3);
   }
   .adfree-bar button#restorePurchases{
     background:var(--card2); color:var(--muted); border:1px solid #2f3b49; font-weight:400;
