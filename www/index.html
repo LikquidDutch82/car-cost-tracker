@@ -133,6 +133,15 @@
     background:var(--card2); color:var(--muted); border:1px solid #2f3b49;
     padding:10px 18px; border-radius:10px; font-size:13px; cursor:pointer; margin:0 4px;
   }
+  .adfree-bar{margin-top:14px; text-align:center;}
+  .adfree-bar button{
+    background:var(--accent); color:#1a1200; border:none;
+    padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; margin:0 4px;
+  }
+  .adfree-bar button#restorePurchases{
+    background:var(--card2); color:var(--muted); border:1px solid #2f3b49; font-weight:400;
+  }
+  .adfree-bar span{display:block; color:var(--green); font-size:12px; margin-top:8px;}
 </style>
 </head>
 <body>
@@ -261,6 +270,12 @@
       <button id="importBtn">⬆ Import CSV</button>
       <input type="file" id="importFile" accept=".csv,text/csv" style="display:none">
     </div>
+  </div>
+
+  <div class="adfree-bar">
+    <button id="buyAds" type="button">Remove ads</button>
+    <button id="restorePurchases" type="button">Restore</button>
+    <span id="adFreeNote" style="display:none">✓ Ads removed — thank you!</span>
   </div>
 </div>
 
@@ -654,14 +669,17 @@ render();
     var AdMob = (window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob)
       || (window.Capacitor.registerPlugin && window.Capacitor.registerPlugin('AdMob'));
     if(!AdMob) throw new Error('AdMob plugin not found');
-    document.body.style.paddingBottom = '60px';
+    var adFreeSaved = function(){ return localStorage.getItem('carCostAdFree_v1') === '1'; };
+    document.body.style.paddingBottom = adFreeSaved() ? '0' : '60px';
     AdMob.initialize({}).then(function(){
-      AdMob.showBanner({
-        adId: 'ca-app-pub-4063593995297296/2890345920', // real AdMob banner unit
-        adSize: 'BANNER',
-        position: 'BOTTOM_CENTER',
-        isTesting: false
-      });
+      if(!adFreeSaved()){
+        AdMob.showBanner({
+          adId: 'ca-app-pub-4063593995297296/2890345920', // real AdMob banner unit
+          adSize: 'BANNER',
+          position: 'BOTTOM_CENTER',
+          isTesting: false
+        });
+      }
       // Interstitial: full-screen ad after every 3rd saved entry (extra income)
       var INTERSTITIAL_ID = 'ca-app-pub-4063593995297296/4596561290'; // real AdMob interstitial unit
       if(INTERSTITIAL_ID){
@@ -670,6 +688,7 @@ render();
       var iCount = parseInt(localStorage.getItem('carCostInterstitialCount_v1') || '0', 10);
       window.cctMaybeInterstitial = function(){
         if(!INTERSTITIAL_ID) return;
+        if(adFreeSaved()) return;
         iCount++;
         localStorage.setItem('carCostInterstitialCount_v1', String(iCount));
         if(iCount % 3 !== 0) return; // every 3rd save, keeps users happy
@@ -682,6 +701,67 @@ render();
       };
     }).catch(function(e){ console.warn('AdMob initialize failed', e); });
   }catch(e){ console.warn('AdMob unavailable', e); }
+})();
+</script>
+
+<script>
+// In-app purchase: one-time "Remove ads" via Google Play Billing (native app only)
+(function(){
+  if(!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+  try{
+    var NP = (window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases)
+      || (window.Capacitor.registerPlugin && window.Capacitor.registerPlugin('NativePurchases'));
+    if(!NP) return;
+    var PRODUCT_ID = 'remove_ads';
+    var adFree = localStorage.getItem('carCostAdFree_v1') === '1';
+    window.cctIsAdFree = function(){ return adFree; };
+    function apply(){
+      var btn = document.getElementById('buyAds');
+      var note = document.getElementById('adFreeNote');
+      if(btn) btn.style.display = adFree ? 'none' : '';
+      if(note) note.style.display = adFree ? '' : 'none';
+      document.body.style.paddingBottom = adFree ? '0' : '60px';
+    }
+    function grant(){ adFree = true; localStorage.setItem('carCostAdFree_v1', '1'); apply(); }
+    apply();
+    // Show the real store price on the button (never hardcode prices)
+    NP.isBillingSupported().then(function(r){
+      if(!r || !r.isBillingSupported) return null;
+      return NP.getProducts({ productIdentifiers: [PRODUCT_ID], productType: 'inapp' }).then(function(res){
+        var p = res && res.products && res.products[0];
+        var btn = document.getElementById('buyAds');
+        if(btn && p && p.priceString) btn.textContent = 'Remove ads — ' + p.priceString;
+      });
+    }).catch(function(e){ console.warn('billing products failed', e); });
+    // On launch: recover a previous purchase so ads stay removed after reinstall
+    NP.restorePurchases().then(function(){
+      return NP.getPurchases({ productType: 'inapp' });
+    }).then(function(res){
+      if(res && res.purchases && res.purchases.length) grant();
+    }).catch(function(e){ console.warn('restore on launch failed', e); });
+    var buy = document.getElementById('buyAds');
+    if(buy) buy.addEventListener('click', function(){
+      buy.disabled = true;
+      NP.purchaseProduct({ productIdentifier: PRODUCT_ID, productType: 'inapp' }).then(function(){
+        grant();
+        buy.disabled = false;
+        buy.textContent = 'Remove ads';
+      }).catch(function(e){
+        buy.disabled = false;
+        buy.textContent = 'Remove ads';
+        console.warn('purchase failed', e);
+      });
+    });
+    var rest = document.getElementById('restorePurchases');
+    if(rest) rest.addEventListener('click', function(){
+      NP.restorePurchases().then(function(){
+        return NP.getPurchases({ productType: 'inapp' });
+      }).then(function(res){
+        if(res && res.purchases && res.purchases.length){ grant(); alert('Purchases restored — ads removed.'); }
+        else alert('No previous purchase found on this Google account.');
+      }).catch(function(){ alert('Restore failed. Try again.'); });
+    });
+  }catch(e){ console.warn('Billing unavailable', e); }
 })();
 </script>
 </body>
