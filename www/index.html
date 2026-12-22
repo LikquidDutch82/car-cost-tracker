@@ -714,6 +714,7 @@ render();
     if(!NP) return;
     var PRODUCT_ID = 'remove_ads';
     var adFree = localStorage.getItem('carCostAdFree_v1') === '1';
+    var billingOk = false;
     window.cctIsAdFree = function(){ return adFree; };
     function apply(){
       var btn = document.getElementById('buyAds');
@@ -726,7 +727,8 @@ render();
     apply();
     // Show the real store price on the button (never hardcode prices)
     NP.isBillingSupported().then(function(r){
-      if(!r || !r.isBillingSupported) return null;
+      billingOk = !!(r && r.isBillingSupported);
+      if(!billingOk) return null;
       return NP.getProducts({ productIdentifiers: [PRODUCT_ID], productType: 'inapp' }).then(function(res){
         var p = res && res.products && res.products[0];
         var btn = document.getElementById('buyAds');
@@ -741,6 +743,7 @@ render();
     }).catch(function(e){ console.warn('restore on launch failed', e); });
     var buy = document.getElementById('buyAds');
     if(buy) buy.addEventListener('click', function(){
+      if(!billingOk){ alert('Purchases work once the app is installed from the Play Store.'); return; }
       buy.disabled = true;
       NP.purchaseProduct({ productIdentifier: PRODUCT_ID, productType: 'inapp' }).then(function(){
         grant();
@@ -754,6 +757,7 @@ render();
     });
     var rest = document.getElementById('restorePurchases');
     if(rest) rest.addEventListener('click', function(){
+      if(!billingOk){ alert('Purchases work once the app is installed from the Play Store.'); return; }
       NP.restorePurchases().then(function(){
         return NP.getPurchases({ productType: 'inapp' });
       }).then(function(res){
